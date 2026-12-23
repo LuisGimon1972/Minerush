@@ -228,6 +228,7 @@ function stepGroundEnemyAi(
     const desiredFacing = dxToPlayer >= 0 ? 'right' : 'left';
     if (desiredFacing !== enemy.facing) {
       enemy.facing = desiredFacing;
+      runtime.flipCooldown = 0.22;
     }
   }
 
@@ -252,9 +253,10 @@ function stepGroundEnemyAi(
     tryTurnAround(enemy, runtime, tiles, tileSize);
   }
 
+  const prevBottom = enemy.y + enemy.height;
   enemy.y += enemy.vy * dt;
   enemy.onGround = false;
-  resolveEnemyGroundCollision(enemy, tiles, tileSize);
+  resolveEnemyGroundCollision(enemy, prevBottom, tiles, tileSize);
 
   if (enemy.onGround && enemy.kind !== 'spider' && !hasGroundAhead(enemy, tiles, tileSize)) {
     tryTurnAround(enemy, runtime, tiles, tileSize);
@@ -308,7 +310,12 @@ function hasGroundAhead(enemy: EnemyState, tiles: TileId[][], tileSize: number):
   return isSupportTile(tiles[footRow]?.[col]);
 }
 
-function resolveEnemyGroundCollision(enemy: EnemyState, tiles: TileId[][], tileSize: number): void {
+function resolveEnemyGroundCollision(
+  enemy: EnemyState,
+  prevBottom: number,
+  tiles: TileId[][],
+  tileSize: number,
+): void {
   if (tiles.length === 0) return;
 
   const numCols = tiles[0]?.length ?? 0;
@@ -322,7 +329,7 @@ function resolveEnemyGroundCollision(enemy: EnemyState, tiles: TileId[][], tileS
     const tile = tiles[footRow]?.[c];
     if (isSupportTile(tile)) {
       const tileTop = footRow * tileSize;
-      if (enemy.vy >= 0 && enemy.y + enemy.height >= tileTop) {
+      if (enemy.vy >= 0 && prevBottom <= tileTop + 10 && enemy.y + enemy.height >= tileTop) {
         enemy.y = tileTop - enemy.height;
         enemy.vy = 0;
         enemy.onGround = true;

@@ -33,8 +33,8 @@
 
       <div class="hud-pill">
         <span class="hud-label">{{ t.time }}</span>
-        <span class="hud-value" :class="{ 'text-red-4': hud.timeLeft <= 20 }">
-          {{ hud.timeLeft }}s
+        <span class="hud-value" :class="{ 'text-red-4': formattedTimeLeft <= 20 }">
+          {{ formattedTimeLeft }}s
         </span>
       </div>
 
@@ -49,7 +49,7 @@
         v-if="hud.jumpBoostActive"
         color="purple-6"
         text-color="white"
-        :label="`${t.jumpBoost} ${hud.jumpBoostTimeLeft}s`"
+        :label="`${t.jumpBoost} ${formattedJumpBoostTimeLeft}s`"
       />
 
       <q-badge
@@ -165,23 +165,41 @@ const t = computed<MineRushHudLabels>(() => ({
 }));
 
 const resolvedLevelTitle = computed(() => resolveTitle(props.hud.levelTitle, props.locale ?? 'en'));
+const formattedTimeLeft = computed(() => Math.max(0, Math.ceil(props.hud.timeLeft)));
+const formattedJumpBoostTimeLeft = computed(() =>
+  Math.max(0, Math.ceil(props.hud.jumpBoostTimeLeft)),
+);
 </script>
 
 <style scoped>
 .hud-bar {
   background: rgba(15, 23, 42, 0.96);
   border-bottom: 1px solid rgba(251, 191, 36, 0.25);
-  flex-shrink: 0;
+  flex: 0 0 auto;
   min-width: 0;
+  gap: 6px;
 }
 
 .hud-stats {
   flex: 1 1 auto;
   min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hud-stats::-webkit-scrollbar {
+  display: none;
 }
 
 .hud-actions {
-  flex-shrink: 0;
+  flex: 0 0 auto;
+  gap: 2px;
+}
+
+.hud-actions :deep(.q-btn) {
+  min-width: 38px;
+  min-height: 38px;
+  touch-action: manipulation;
 }
 
 .hud-pill {

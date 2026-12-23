@@ -120,6 +120,16 @@ export class MineRushAudio {
     this.phase = phase;
     this.applyMasterVolumes();
 
+    if (
+      this.ctx &&
+      phase === 'playing' &&
+      (previousPhase === 'paused' || previousPhase === 'game_over')
+    ) {
+      const now = this.ctx.currentTime;
+      this.nextMelodyTime = Math.max(this.nextMelodyTime, now + 0.05);
+      this.nextBassTime = Math.max(this.nextBassTime, now + 0.05);
+    }
+
     if (!this.muted && previousPhase !== phase) {
       if (phase === 'victory') {
         this.playVictoryFanfare();
@@ -133,6 +143,9 @@ export class MineRushAudio {
     if (this.muted) return;
     const audioCtx = this.ensureContext();
     if (!audioCtx) return;
+    if (audioCtx.state === 'suspended') {
+      void audioCtx.resume();
+    }
     this.startMusicLoop();
   }
 
@@ -141,6 +154,11 @@ export class MineRushAudio {
       window.clearInterval(this.schedulerTimer);
       this.schedulerTimer = null;
     }
+    this.melodyIndex = 0;
+    this.bassIndex = 0;
+    this.nextMelodyTime = 0;
+    this.nextBassTime = 0;
+
     if (this.ctx) {
       const activeCtx = this.ctx;
       this.ctx = null;
@@ -367,9 +385,12 @@ export class MineRushAudio {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
 
+    const safeStart = Math.max(20, startFreq);
+    const safeEnd = Math.max(20, endFreq);
+
     osc.type = type;
-    osc.frequency.setValueAtTime(startFreq, startTime);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + duration);
+    osc.frequency.setValueAtTime(safeStart, startTime);
+    osc.frequency.exponentialRampToValueAtTime(safeEnd, startTime + duration);
 
     gain.gain.setValueAtTime(0.0001, startTime);
     gain.gain.linearRampToValueAtTime(gainPeak, startTime + 0.012);

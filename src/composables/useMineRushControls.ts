@@ -4,9 +4,9 @@ import type { PlayerInputState } from '../game/minerush/mineRushTypes';
 export interface UseMineRushControlsOptions {
   onInputChange?: (partial: Partial<PlayerInputState>) => void;
   onTogglePause?: () => void;
-  /** Se true, ArrowUp / KeyW também disparam pulo. Padrão: false. */
+  /** If true, ArrowUp / KeyW also trigger jump. Default: false. */
   upAlsoJumps?: boolean;
-  /** Janela em ms para reter jumpJustPressed / attackJustPressed. */
+  /** Window in ms to retain jumpJustPressed / attackJustPressed. */
   inputBufferMs?: number;
 }
 

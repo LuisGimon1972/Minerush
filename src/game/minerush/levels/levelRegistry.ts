@@ -8,8 +8,20 @@ const ORDERED_LEVELS: readonly LevelData[] = [world1Level1, world1Level2, world1
 
 export const MINE_RUSH_LEVELS: readonly LevelData[] = Object.freeze([...ORDERED_LEVELS]);
 
+if (typeof import.meta !== 'undefined' && import.meta.env?.DEV) {
+  const seenIds = new Set<string>();
+  for (const level of MINE_RUSH_LEVELS) {
+    if (seenIds.has(level.id)) {
+      console.warn(`[levelRegistry] Duplicate level id detected: "${level.id}"`);
+    }
+    seenIds.add(level.id);
+  }
+}
+
 export function getLevelsByWorld(world: number): LevelData[] {
-  return MINE_RUSH_LEVELS.filter((level) => level.world === world);
+  if (!Number.isFinite(world)) return [];
+  const targetWorld = Math.trunc(world);
+  return MINE_RUSH_LEVELS.filter((level) => level.world === targetWorld);
 }
 
 export function getLevelById(id: string): LevelData | undefined {
@@ -26,6 +38,7 @@ export function getLevelIndexById(id: string): number {
 
 export function getSafeLevelAt(index: number): LevelData | undefined {
   if (MINE_RUSH_LEVELS.length === 0) return undefined;
-  const clampedIndex = Math.max(0, Math.min(MINE_RUSH_LEVELS.length - 1, Math.floor(index)));
+  const safeIndex = Number.isFinite(index) ? Math.floor(index) : 0;
+  const clampedIndex = Math.max(0, Math.min(MINE_RUSH_LEVELS.length - 1, safeIndex));
   return MINE_RUSH_LEVELS[clampedIndex];
 }

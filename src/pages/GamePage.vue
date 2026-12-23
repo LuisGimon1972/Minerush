@@ -1,9 +1,20 @@
 <template>
-  <q-page class="fit bg-grey-10 overflow-hidden">
+  <div class="mine-rush-shell">
     <MineRushGame />
-  </q-page>
+  </div>
 </template>
 
 <script setup lang="ts">
 import MineRushGame from './MineRushGamePage.vue';
 </script>
+
+<style scoped>
+.mine-rush-shell {
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  background-color: #090d16;
+  box-sizing: border-box;
+}
+</style>

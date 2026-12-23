@@ -4,15 +4,15 @@ import type { LevelData, TileId } from '../mineRushTypes';
 const COLS = 50;
 const ROWS = 14;
 
-// Legenda:
-// 0 = vazio | 1 = rocha sólida | 2 = bloco bônus | 3 = bloco quebrável
-// 4 = plataforma one-way | 5 = espinho | 6 = saída da fase
+// Legend:
+// 0 = empty | 1 = solid rock | 2 = bonus block | 3 = breakable block
+// 4 = one-way platform | 5 = hazard/spikes | 6 = stage goal
 function buildTiles(): TileId[][] {
   const grid: TileId[][] = Array.from({ length: ROWS }, () =>
     Array.from({ length: COLS }, () => 0 as TileId),
   );
 
-  // Piso principal com abismos curtos e acessíveis
+  // Main ground with short, accessible pits
   for (let c = 0; c < COLS; c++) {
     const isPit = (c >= 11 && c <= 12) || (c >= 23 && c <= 24) || (c >= 35 && c <= 36);
 
@@ -24,35 +24,35 @@ function buildTiles(): TileId[][] {
     }
   }
 
-  // Paredes laterais
+  // Side walls
   for (let r = 0; r < ROWS; r++) {
     grid[r]![0] = 1;
     grid[r]![COLS - 1] = 1;
   }
 
-  // Plataformas one-way sobre o 1º abismo (salto curto)
+  // One-way platforms over the 1st pit (short jump)
   grid[10]![11] = 4;
   grid[10]![12] = 4;
 
-  // Blocos de minério e blocos quebráveis
+  // Ore and breakable blocks
   grid[9]![16] = 2;
   grid[9]![17] = 3;
   grid[9]![18] = 2;
 
-  // Sequência curta de plataformas one-way sobre o 2º abismo
+  // Short stepped one-way platforms over the 2nd pit
   grid[10]![23] = 4;
   grid[9]![24] = 4;
 
-  // Blocos após o checkpoint
+  // Blocks after the checkpoint
   grid[8]![30] = 3;
   grid[8]![31] = 2;
   grid[8]![32] = 3;
 
-  // Ponte curta de plataformas one-way sobre o 3º abismo
+  // Short one-way bridge over the 3rd pit
   grid[10]![35] = 4;
   grid[10]![36] = 4;
 
-  // Elevação final e portal de saída
+  // Final elevation and stage exit goal
   grid[11]![43] = 1;
   grid[11]![44] = 1;
   grid[11]![47] = 6;
@@ -124,7 +124,7 @@ export const world1Level2: LevelData = {
       { id: 'w1l2_e3', kind: 'miner_skeleton', col: 20, row: 11, patrolCols: 4 },
       { id: 'w1l2_e4', kind: 'bat', col: 26, row: 6, patrolCols: 4 },
       { id: 'w1l2_e5', kind: 'mining_bot', col: 33, row: 11, patrolCols: 4 },
-      { id: 'w1l2_e6', kind: 'golem', col: 42, row: 11, patrolCols: 3 },
+      { id: 'w1l2_e6', kind: 'golem', col: 41, row: 11, patrolCols: 2 },
     ],
     npcs: [
       {

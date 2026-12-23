@@ -3,6 +3,9 @@
 
 import { defineConfig } from '#q-app/wrappers';
 
+const GAMEALIA_PRODUCT_DESCRIPTION =
+  '2D mining and platformer arcade game with crystals, hazards, and bosses.';
+
 export default defineConfig((/* ctx */) => {
   return {
     boot: [],
@@ -10,6 +13,10 @@ export default defineConfig((/* ctx */) => {
     css: ['app.scss'],
 
     extras: ['roboto-font', 'material-icons'],
+
+    htmlVariables: {
+      productDescription: GAMEALIA_PRODUCT_DESCRIPTION,
+    },
 
     build: {
       target: {
@@ -39,10 +46,11 @@ export default defineConfig((/* ctx */) => {
           { server: false },
         ],
         {
-          name: 'gamealia-relative-icons',
+          name: 'gamealia-relative-assets',
           transformIndexHtml(html: string) {
             return html
               .replace(/href=(["']?)\/icons\//g, 'href=$1./icons/')
+              .replace(/href=(["']?)\/images\//g, 'href=$1./images/')
               .replace(/href=(["']?)\/LogoMine\.ico/g, 'href=$1./LogoMine.ico');
           },
         },

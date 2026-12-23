@@ -4,9 +4,9 @@ import type { LevelData, TileId } from '../mineRushTypes';
 const COLS = 46;
 const ROWS = 14;
 
-// Legenda:
-// 0 = vazio | 1 = rocha sólida | 2 = bloco bônus | 3 = bloco quebrável
-// 4 = plataforma one-way | 5 = espinho | 6 = saída da fase
+// Legend:
+// 0 = empty | 1 = solid rock | 2 = bonus block | 3 = breakable block
+// 4 = one-way platform | 5 = hazard/spikes | 6 = stage goal
 const RAW_MAP: readonly string[] = [
   '0000000000000000000000000000000000000000000000',
   '0000000000000000000000000000000000000000000000',
@@ -36,7 +36,7 @@ function buildTiles(): TileId[][] {
       }),
   );
 
-  // Chão principal com abismos estratégicos (colunas 14-15 e 29-30)
+  // Main ground with pits at columns 14-15 and 29-30
   for (let c = 0; c < COLS; c++) {
     const isPit = (c >= 14 && c <= 15) || (c >= 29 && c <= 30);
     if (!isPit) {
@@ -47,25 +47,25 @@ function buildTiles(): TileId[][] {
     }
   }
 
-  // Paredes laterais
+  // Side walls
   for (let r = 0; r < ROWS; r++) {
     grid[r]![0] = 1;
     grid[r]![COLS - 1] = 1;
   }
 
-  // Blocos de bônus e quebráveis no início
+  // Early bonus and breakable blocks
   grid[8]![7] = 2;
   grid[8]![8] = 3;
   grid[8]![9] = 2;
   grid[8]![10] = 3;
 
-  // Plataformas one-way sobre o primeiro abismo
+  // One-way platforms over the first pit
   grid[9]![14] = 4;
   grid[9]![15] = 4;
   grid[7]![17] = 4;
   grid[7]![18] = 4;
 
-  // Estrutura de blocos e plataformas no trecho intermediário
+  // Mid-stage block cluster and platforms over the second pit
   grid[8]![21] = 3;
   grid[8]![22] = 2;
   grid[8]![23] = 3;
@@ -75,7 +75,7 @@ function buildTiles(): TileId[][] {
   grid[7]![32] = 4;
   grid[7]![33] = 4;
 
-  // Degraus finais até a saída
+  // Final steps leading to the exit
   grid[11]![38] = 1;
   grid[10]![39] = 1;
   grid[11]![39] = 1;
@@ -83,7 +83,7 @@ function buildTiles(): TileId[][] {
   grid[10]![40] = 1;
   grid[11]![40] = 1;
 
-  // Portal/saída da fase
+  // Stage exit / goal
   grid[11]![43] = 6;
 
   return grid;
@@ -172,7 +172,7 @@ export const world1Level1: LevelData = {
         },
         col: 23,
         row: 11,
-        facing: 'left',
+        facing: 'right',
         message: {
           en: 'Woof! Checkpoint reached — keep pushing toward the exit!',
           pt: 'Au! Checkpoint alcançado — siga firme até a saída!',

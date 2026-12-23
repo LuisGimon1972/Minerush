@@ -73,7 +73,7 @@ function detectInitialLocale(): SupportedLocale {
         return normalizeGamealiaLocale(queryLang);
       }
     } catch {
-      // Ignora falhas de acesso à URL em ambientes restritos
+      // Ignore URL access errors in restricted environments
     }
   }
 
@@ -104,11 +104,11 @@ function safelyInvokeGameHook(hook: (() => void) | undefined): void {
   try {
     hook();
   } catch {
-    // Evita que falhas do SDK interrompam o ciclo do jogo
+    // Prevent SDK errors from interrupting the game loop
   }
 }
 
-// Garante que o atributo <html lang> já reflita o idioma inicial ao carregar o módulo
+// Keep <html lang> aligned with the initial locale when the module loads
 syncDocumentLang(localeRef.value);
 
 export function useGamealia(muteHandlers?: GamealiaMuteHandlers) {

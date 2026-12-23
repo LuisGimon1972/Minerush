@@ -51,8 +51,10 @@ export class MineRushEngine {
 
   private viewportWidth = 960;
   private viewportHeight = 540;
+  private dpr = 1;
   private cameraX = 0;
   private cameraY = 0;
+  private cameraZoom = 1;
 
   private phase: GamePhase = 'menu';
   private currentLevelIndex = 0;
@@ -97,6 +99,7 @@ export class MineRushEngine {
       this.rafId = null;
     }
     this.accumulator = 0;
+    this.hudSyncTimer = 0;
     this.canvas = null;
     this.ctx = null;
   }
@@ -104,12 +107,11 @@ export class MineRushEngine {
   public resize(width: number, height: number): void {
     this.viewportWidth = Math.max(320, Math.floor(width));
     this.viewportHeight = Math.max(240, Math.floor(height));
+    this.dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1;
 
     if (this.canvas) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      this.canvas.width = Math.floor(this.viewportWidth * dpr);
-      this.canvas.height = Math.floor(this.viewportHeight * dpr);
-      this.ctx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.canvas.width = Math.floor(this.viewportWidth * this.dpr);
+      this.canvas.height = Math.floor(this.viewportHeight * this.dpr);
     }
 
     this.updateCamera();
@@ -180,8 +182,10 @@ export class MineRushEngine {
     this.emitHud();
   }
 
-  public getCurrentLevel(): LevelData {
-    return this.levels[this.currentLevelIndex]!;
+  public getCurrentLevel(): LevelData | undefined {
+    if (this.levels.length === 0) return undefined;
+    const safeIdx = Math.max(0, Math.min(this.levels.length - 1, this.currentLevelIndex));
+    return this.levels[safeIdx];
   }
 
   private transitionToPhase(nextPhase: GamePhase): void {
@@ -355,6 +359,8 @@ export class MineRushEngine {
 
   private respawnAtCheckpointOrStart(): void {
     const level = this.getCurrentLevel();
+    if (!level) return;
+
     const tileSize = MINE_RUSH_CONFIG.tileSize;
     const spawn =
       this.checkpointReached && level.spawns.checkpoint
@@ -405,6 +411,8 @@ export class MineRushEngine {
 
   private stepSimulation(dt: number): void {
     const level = this.getCurrentLevel();
+    if (!level) return;
+
     const tileSize = MINE_RUSH_CONFIG.tileSize;
 
     this.timeLeft = Math.max(0, this.timeLeft - dt);
@@ -479,7 +487,7 @@ export class MineRushEngine {
       }
     }
 
-    // Limpa bordas apenas após o step de física ter sido executado
+    // Clear one-frame edge flags only after physics consumes them
     this.input.jumpJustPressed = false;
     this.input.attackJustPressed = false;
 
@@ -518,7 +526,8 @@ export class MineRushEngine {
     }
 
     if (instantPitOrTimeout) {
-      this.timeLeft = this.getCurrentLevel().timeLimitSeconds;
+      const currentLevel = this.getCurrentLevel();
+      this.timeLeft = currentLevel?.timeLimitSeconds || MINE_RUSH_CONFIG.defaultTimeLimitSeconds;
     }
 
     this.respawnAtCheckpointOrStart();
@@ -550,28 +559,53 @@ export class MineRushEngine {
     }
   }
 
+  private computeCameraZoom(): number {
+    const minSide = Math.min(this.viewportWidth, this.viewportHeight);
+    const isPortrait = this.viewportHeight > this.viewportWidth;
+
+    const rawZoom = isPortrait ? minSide / 260 : minSide / 420;
+    const minZoom = isPortrait ? 1.25 : 1.1;
+    const maxZoom = isPortrait ? 1.85 : 1.65;
+
+    return Math.max(minZoom, Math.min(maxZoom, rawZoom));
+  }
+
   private updateCamera(): void {
-    if (this.levels.length === 0) return;
     const level = this.getCurrentLevel();
+    if (!level) return;
+
     const tileSize = MINE_RUSH_CONFIG.tileSize;
     const worldPixelW = (level.tiles[0]?.length ?? 1) * tileSize;
     const worldPixelH = level.tiles.length * tileSize;
 
-    const targetX = this.player.x + this.player.width * 0.5 - this.viewportWidth * 0.38;
-    const targetY = this.player.y + this.player.height * 0.5 - this.viewportHeight * 0.55;
+    this.cameraZoom = this.computeCameraZoom();
+    const viewWorldW = this.viewportWidth / this.cameraZoom;
+    const viewWorldH = this.viewportHeight / this.cameraZoom;
 
-    const maxCamX = Math.max(0, worldPixelW - this.viewportWidth);
-    const maxCamY = Math.max(0, worldPixelH - this.viewportHeight);
+    const targetX = this.player.x + this.player.width * 0.5 - viewWorldW * 0.38;
+    const targetY = this.player.y + this.player.height * 0.5 - viewWorldH * 0.55;
 
-    this.cameraX = Math.max(0, Math.min(maxCamX, targetX));
-    this.cameraY = Math.max(0, Math.min(maxCamY, targetY));
+    const maxCamX = Math.max(0, worldPixelW - viewWorldW);
+    const maxCamY = Math.max(0, worldPixelH - viewWorldH);
+
+    this.cameraX =
+      worldPixelW <= viewWorldW
+        ? (worldPixelW - viewWorldW) * 0.5
+        : Math.max(0, Math.min(maxCamX, targetX));
+    this.cameraY =
+      worldPixelH <= viewWorldH
+        ? (worldPixelH - viewWorldH) * 0.5
+        : Math.max(0, Math.min(maxCamY, targetY));
   }
 
   private renderFrame(): void {
-    if (!this.ctx || this.levels.length === 0) return;
     const level = this.getCurrentLevel();
+    if (!this.ctx || !level) return;
+
     const tileSize = MINE_RUSH_CONFIG.tileSize;
     const boostActive = this.isCrystalBoostActive();
+    const viewWorldW = this.viewportWidth / this.cameraZoom;
+    const viewWorldH = this.viewportHeight / this.cameraZoom;
 
     const renderEnemies: RenderableEntity[] = this.enemies
       .filter((e) => e.alive)
@@ -606,10 +640,22 @@ export class MineRushEngine {
     const blinkHide =
       this.player.invulnerableTimer > 0 && Math.floor(this.player.invulnerableTimer * 18) % 2 === 1;
 
+    const rawLanternLight: unknown = level.lanternLight;
+    const lanternEnabled =
+      typeof rawLanternLight === 'boolean'
+        ? rawLanternLight
+        : typeof rawLanternLight === 'number'
+          ? rawLanternLight > 0
+          : rawLanternLight !== undefined;
+
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.setTransform(this.dpr * this.cameraZoom, 0, 0, this.dpr * this.cameraZoom, 0, 0);
+
     this.renderer.render({
-      ctx: this.ctx,
-      viewportWidth: this.viewportWidth,
-      viewportHeight: this.viewportHeight,
+      ctx,
+      viewportWidth: viewWorldW,
+      viewportHeight: viewWorldH,
       cameraX: this.cameraX,
       cameraY: this.cameraY,
       tileSize,
@@ -628,14 +674,18 @@ export class MineRushEngine {
       enemies: renderEnemies,
       items: renderItems,
       npcs: renderNpcs,
-      lanternLight: level.lanternLight,
+      lanternLight: lanternEnabled,
       crystalBoostActive: boostActive,
+      playerAttacking: this.player.attackTimer > 0,
     });
+
+    ctx.restore();
   }
 
   private emitHud(): void {
-    if (this.levels.length === 0) return;
     const level = this.getCurrentLevel();
+    if (!level) return;
+
     this.callbacks.onHudUpdate({
       phase: this.phase,
       world: level.world,
@@ -667,6 +717,8 @@ export class MineRushEngine {
   private saveBestScore(value: number): void {
     try {
       localStorage.setItem(BEST_SCORE_STORAGE_KEY, String(value));
-    } catch {}
+    } catch {
+      // Ignore storage quota or privacy mode errors
+    }
   }
 }

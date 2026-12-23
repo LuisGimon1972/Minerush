@@ -206,4 +206,5 @@ export interface MineRushHudSnapshot {
   powerUp: PowerUpType;
   jumpBoostActive: boolean;
   jumpBoostTimeLeft: number;
+  activeDialogue?: string | null;
 }

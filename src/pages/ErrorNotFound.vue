@@ -3,13 +3,13 @@
     <div>
       <div class="error-code text-weight-bold text-amber-4">404</div>
 
-      <div class="text-h5 text-grey-4 q-mt-sm">
+      <div class="text-h6 text-sm-h5 text-grey-4 q-mt-sm">
         {{ copy.message }}
       </div>
 
       <q-btn
         type="button"
-        class="q-mt-xl"
+        class="q-mt-lg error-btn text-weight-bold"
         unelevated
         color="amber-6"
         text-color="black"
@@ -57,10 +57,10 @@ const ERROR_COPY: Record<SupportedLocale, ErrorNotFoundCopy> = {
 const router = useRouter();
 const gamealia = useGamealia();
 
-const copy = computed(() => ERROR_COPY[gamealia.locale.value]);
+const copy = computed(() => ERROR_COPY[gamealia.locale.value] ?? ERROR_COPY.es);
 
 function goHome(): void {
-  void router.push('/').catch(() => {
+  void router.replace('/').catch(() => {
     // Ignora navegação redundante ou cancelada no router
   });
 }
@@ -69,10 +69,18 @@ function goHome(): void {
 <style scoped>
 .error-not-found {
   background: radial-gradient(circle at top, #0f172a, #060913 75%);
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .error-code {
-  font-size: clamp(5rem, 22vw, 14rem);
+  font-size: clamp(4.5rem, 20vh, 13rem);
   line-height: 1;
+}
+
+.error-btn {
+  min-height: 44px;
+  padding: 0 24px;
+  touch-action: manipulation;
 }
 </style>

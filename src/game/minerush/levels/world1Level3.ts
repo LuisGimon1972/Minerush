@@ -4,9 +4,9 @@ import type { LevelData, TileId } from '../mineRushTypes';
 const COLS = 54;
 const ROWS = 14;
 
-// Legenda:
-// 0 = vazio | 1 = rocha sólida | 2 = bloco bônus | 3 = bloco quebrável
-// 4 = plataforma one-way | 5 = espinho | 6 = saída da fase
+// Legend:
+// 0 = empty | 1 = solid rock | 2 = bonus block | 3 = breakable block
+// 4 = one-way platform | 5 = hazard/spikes | 6 = stage goal
 function buildTiles(): TileId[][] {
   const grid: TileId[][] = Array.from({ length: ROWS }, () =>
     Array.from({ length: COLS }, () => 0 as TileId),
@@ -29,20 +29,20 @@ function buildTiles(): TileId[][] {
     grid[r]![COLS - 1] = 1;
   }
 
-  // Trecho 1: salto e blocos
+  // Section 1: initial jump and blocks
   grid[8]![7] = 2;
   grid[8]![8] = 3;
   grid[9]![11] = 4;
   grid[8]![12] = 4;
 
-  // Trecho 2: barreira de blocos quebráveis e bônus
+  // Section 2: breakable block barrier and bonus block
   grid[11]![16] = 3;
   grid[10]![16] = 3;
   grid[8]![17] = 2;
   grid[9]![21] = 4;
   grid[8]![22] = 4;
 
-  // Trecho 3: após checkpoint
+  // Section 3: after checkpoint
   grid[8]![28] = 2;
   grid[8]![29] = 3;
   grid[8]![30] = 2;
@@ -51,7 +51,7 @@ function buildTiles(): TileId[][] {
   grid[7]![34] = 4;
   grid[8]![35] = 4;
 
-  // Trecho 4: salto final para a saída
+  // Section 4: final jump toward the exit
   grid[9]![44] = 4;
   grid[8]![45] = 4;
   grid[11]![48] = 1;
@@ -114,7 +114,7 @@ export const world1Level3: LevelData = {
     enemies: [
       { id: 'w1l3_e1', kind: 'spider', col: 9, row: 11, patrolCols: 4 },
       { id: 'w1l3_e2', kind: 'bat', col: 14, row: 6, patrolCols: 6 },
-      { id: 'w1l3_e3', kind: 'mining_bot', col: 18, row: 11, patrolCols: 4 },
+      { id: 'w1l3_e3', kind: 'mining_bot', col: 18, row: 11, patrolCols: 3 },
       { id: 'w1l3_e4', kind: 'skeleton', col: 27, row: 11, patrolCols: 5 },
       { id: 'w1l3_e5', kind: 'bat', col: 34, row: 5, patrolCols: 6 },
       { id: 'w1l3_e6', kind: 'golem', col: 39, row: 11, patrolCols: 5 },

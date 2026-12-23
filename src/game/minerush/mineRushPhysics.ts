@@ -134,7 +134,11 @@ export function stepMineRushPhysics(ctx: PhysicsStepContext): void {
     onLevelGoalReached,
     onPlayerDamaged,
   );
-  if (reachedGoalOnHorizontal) return;
+  if (reachedGoalOnHorizontal) {
+    player.vx = 0;
+    player.vy = 0;
+    return;
+  }
   resolvePlayerNpcHorizontalCollisions(player, npcs);
 
   const prevBottom = player.y + player.height;
@@ -156,7 +160,11 @@ export function stepMineRushPhysics(ctx: PhysicsStepContext): void {
     onPlayerDamaged,
     onPlaySfx,
   );
-  if (reachedGoalOnVertical) return;
+  if (reachedGoalOnVertical) {
+    player.vx = 0;
+    player.vy = 0;
+    return;
+  }
   resolvePlayerNpcVerticalCollisions(player, prevBottom, npcs);
 
   const levelPixelHeight = tiles.length * tileSize;
@@ -327,6 +335,8 @@ function stepEnemyInteractions(
         player.powerUp = 'none';
         player.invulnerableTimer = MINE_RUSH_CONFIG.invulnerableSeconds;
         player.vy = MINE_RUSH_CONFIG.knockbackVelocityY;
+        const pushDir = player.x + player.width * 0.5 < enemy.x + enemy.width * 0.5 ? -1 : 1;
+        player.vx = pushDir * Math.max(140, MINE_RUSH_CONFIG.walkSpeed * 0.7);
         onPlaySfx?.('hurt');
       } else {
         onPlayerDamaged();
@@ -364,6 +374,7 @@ function resolvePlayerNpcVerticalCollisions(
       player.y = npcBox.y - player.height;
       player.vy = 0;
       player.onGround = true;
+      player.coyoteTimer = MINE_RUSH_CONFIG.coyoteTimeSeconds;
     } else if (player.vy < 0) {
       player.y = npcBox.y + npcBox.height;
       player.vy = 0;

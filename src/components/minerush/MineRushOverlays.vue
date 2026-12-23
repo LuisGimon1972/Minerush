@@ -225,6 +225,9 @@ function blurTarget(event?: Event): void {
   if (el instanceof HTMLElement) {
     el.blur();
   }
+  if (typeof document !== 'undefined' && document.activeElement instanceof HTMLElement) {
+    document.activeElement.blur();
+  }
 }
 
 function onStartCampaign(event?: Event): void {
@@ -255,7 +258,7 @@ function onNextLevel(event?: Event): void {
 function exitGame(): void {
   emit('exit-game');
   void router.replace('/').catch(() => {
-    // Ignora navegação redundante ou cancelada no router
+    // Ignore redundant or cancelled router navigation
   });
 }
 
@@ -279,6 +282,7 @@ function handleOverlayKeyDown(event: KeyboardEvent): void {
   if (isEditableOrButtonTarget(event.target)) return;
 
   event.preventDefault();
+  blurTarget();
 
   if (
     props.hud.phase === 'menu' ||
@@ -308,21 +312,28 @@ onBeforeUnmount(() => {
   inset: 0;
   background: rgba(2, 6, 23, 0.78);
   z-index: 10;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .overlay-card {
   width: 100%;
   max-width: 480px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
   background: #0f172a;
   border: 1px solid rgba(251, 191, 36, 0.35);
+  border-radius: 14px;
   color: #f8fafc;
 }
 
 .action-btn {
-  font-size: 11px;
-  padding: 6px 10px;
-  border-radius: 6px;
-  font-weight: bold;
+  min-height: 40px;
+  font-size: 12px;
+  padding: 6px 14px;
+  border-radius: 8px;
+  font-weight: 700;
   white-space: nowrap;
+  touch-action: manipulation;
 }
 </style>

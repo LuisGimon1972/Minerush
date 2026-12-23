@@ -23,7 +23,7 @@
         </div>
       </transition>
 
-      <!-- Efeitos visuais apenas na Vitória -->
+      <!-- Visual effects exclusively on victory -->
       <transition name="fade">
         <div
           v-if="hud.phase === 'victory' || victoryFxTimer > 0"
@@ -119,7 +119,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, reactive, ref } from 'vue';
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue';
 import MineRushCanvas from '../components/minerush/MineRushCanvas.vue';
 import MineRushHud, { type MineRushHudLabels } from '../components/minerush/MineRushHud.vue';
 import MineRushOverlays, {
@@ -383,6 +383,16 @@ const uiCopy = computed(() => LOCALE_COPY[activeLocale.value] ?? LOCALE_COPY.en)
 const hudLabels = computed(() => uiCopy.value.hud);
 const overlayLabels = computed(() => uiCopy.value.overlay);
 
+watch(
+  activeLocale,
+  (locale) => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = locale;
+    }
+  },
+  { immediate: true },
+);
+
 const controls = useMineRushControls({
   onInputChange: (partial) => {
     ensureMusicStarted();
@@ -406,7 +416,7 @@ function capturePointerSafe(e: PointerEvent): void {
     try {
       target.setPointerCapture(e.pointerId);
     } catch {
-      // Ignora caso o navegador não permita captura para o ponteiro atual
+      // Ignore if pointer capture is unavailable for this pointer event
     }
   }
 }
@@ -443,6 +453,12 @@ function handleGlobalPointerRelease(e: PointerEvent): void {
   if (mapped) {
     activePointers.delete(e.pointerId);
     applyTouchControlState(mapped, false);
+  }
+}
+
+function handleWindowBlurOrVisibility(): void {
+  if (typeof document !== 'undefined' && document.hidden) {
+    releaseAllTouchControls();
   }
 }
 
@@ -546,6 +562,8 @@ function onCanvasUnmount(): void {
 onMounted(() => {
   window.addEventListener('pointerup', handleGlobalPointerRelease);
   window.addEventListener('pointercancel', handleGlobalPointerRelease);
+  window.addEventListener('blur', releaseAllTouchControls);
+  document.addEventListener('visibilitychange', handleWindowBlurOrVisibility);
 
   void gamealia.init().then(() => {
     if (engine.value && pendingCanvas.value) {
@@ -556,6 +574,7 @@ onMounted(() => {
   const instance = new MineRushEngine(world1Levels.value, {
     onHudUpdate: (snapshot) => {
       const phaseChanged = snapshot.phase !== previousPhase;
+      const enteredVictory = phaseChanged && snapshot.phase === 'victory';
       previousPhase = snapshot.phase;
 
       const effectiveMuted = audio.isMuted();
@@ -568,9 +587,8 @@ onMounted(() => {
           releaseAllTouchControls();
         }
         gamealia.syncPhase(snapshot.phase);
-        if (snapshot.phase === 'victory') {
+        if (enteredVictory) {
           triggerVictoryFx(6);
-          audio.play('victory');
         }
       }
 
@@ -592,6 +610,8 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('pointerup', handleGlobalPointerRelease);
   window.removeEventListener('pointercancel', handleGlobalPointerRelease);
+  window.removeEventListener('blur', releaseAllTouchControls);
+  document.removeEventListener('visibilitychange', handleWindowBlurOrVisibility);
   clearVictoryFx();
   releaseAllTouchControls();
   gamealia.gameplayStop();
@@ -613,14 +633,20 @@ onUnmounted(() => {
 }
 
 .mine-rush-page {
-  min-height: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  width: 100%;
+  min-height: 0 !important;
+  overflow: hidden;
   background: #060913;
+  box-sizing: border-box;
 }
 
 .stage-container {
   width: 100%;
+  flex: 1 1 auto;
   min-height: 0;
-  background: #050811;
+  background: #8f94a3;
   transition: box-shadow 0.4s ease;
 }
 
@@ -715,7 +741,7 @@ onUnmounted(() => {
     opacity: 1;
   }
   100% {
-    transform: translateY(560px) rotate(360deg) scale(1.15);
+    transform: translateY(110dvh) rotate(360deg) scale(1.15);
     opacity: 0;
   }
 }
@@ -739,7 +765,8 @@ onUnmounted(() => {
 }
 
 .touch-controls {
-  padding: 8px 14px;
+  flex: 0 0 auto;
+  padding: 8px 14px calc(8px + env(safe-area-inset-bottom, 0px));
   gap: 12px;
   background: rgba(9, 13, 26, 0.96);
   border-top: 1px solid rgba(148, 163, 184, 0.16);
@@ -758,6 +785,7 @@ onUnmounted(() => {
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -801,5 +829,22 @@ onUnmounted(() => {
 .action-btn.is-active {
   transform: translateY(2px);
   filter: brightness(1.15);
+}
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .touch-controls {
+    padding: 4px 10px calc(4px + env(safe-area-inset-bottom, 0px));
+    gap: 8px;
+  }
+
+  .dir-btn {
+    width: 44px;
+    height: 44px;
+  }
+
+  .action-btn {
+    min-height: 40px;
+    padding: 6px 12px;
+  }
 }
 </style>

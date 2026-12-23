@@ -1,5 +1,5 @@
 export const MINE_RUSH_CONFIG = {
-  // Grade e dimensões base das entidades (em pixels)
+  // Grid and base entity dimensions (in pixels)
   tileSize: 40,
   playerWidth: 30,
   playerHeight: 36,
@@ -10,7 +10,7 @@ export const MINE_RUSH_CONFIG = {
   npcWidth: 34,
   npcHeight: 38,
 
-  // Física e movimentação
+  // Physics and movement
   gravity: 1680,
   fallGravityMultiplier: 1.28,
   maxFallSpeed: 880,
@@ -26,7 +26,7 @@ export const MINE_RUSH_CONFIG = {
   knockbackVelocityX: 220,
   knockbackVelocityY: -320,
 
-  // Responsividade dos controles e combate
+  // Controls responsiveness and combat
   coyoteTimeSeconds: 0.13,
   jumpBufferSeconds: 0.14,
   attackDurationSeconds: 0.2,
@@ -35,7 +35,7 @@ export const MINE_RUSH_CONFIG = {
   attackRangeY: 36,
   invulnerableSeconds: 1.35,
 
-  // Power-ups, vidas e progressão
+  // Power-ups, lives, and progression
   crystalJumpMultiplier: 1.28,
   crystalJumpDurationSeconds: 12,
   crystalGrowthScale: 1.18,
@@ -44,11 +44,11 @@ export const MINE_RUSH_CONFIG = {
   coinsForExtraLife: 100,
   defaultTimeLimitSeconds: 180,
 
-  // Loop de simulação (passo fixo de 60 Hz com clamp de delta)
+  // Simulation loop (fixed 60 Hz step with delta clamping)
   fixedDeltaSeconds: 1 / 60,
   maxFrameDeltaSeconds: 0.05,
 
-  // Tabela de pontuação
+  // Score table
   points: {
     crystal: 100,
     crystalVitamin: 250,
